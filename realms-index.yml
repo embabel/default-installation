@@ -730,21 +730,22 @@ realms:
 - name: hubspot
   source: https://github.com/embabel-worlds/realm-hubspot.git
   url: https://github.com/embabel-worlds/realm-hubspot
-  description: HubSpot CRM v3 — typed via a curated, vendored OpenAPI 3 spec covering the high-traffic
-    CRM surface (contacts/companies/deals/tickets CRUD + search + owners + pipelines + associations).
-    Virtual joins resolve contacts/companies on demand from canonical Person/Organization, plus an owner
-    anchor (HubSpotOwner, resolved from a Person by email) so owner-scoped queries work for the connecting
-    user AND colleagues ("my contacts", "Jasper's contacts not emailed lately"). Bundles a `hubspot-crm`
-    Agent Skill that teaches the workflow patterns (search-then-update, properties as Map<String,String>,
-    associations v4, pagination).
-  version: 0.4.0
+  description: 'HubSpot CRM for sales and support questions: contacts, companies, deals, tickets and activities
+    (calls, emails, meetings, notes, tasks), fetched live as virtual types and reached from owners, companies,
+    contacts and deals. Deals, companies and contacts are an Opportunity, a CrmAccount and an AccountContact
+    of the business vocabulary (realm-business-vocabulary, installed first), and a company''s domain keys
+    the CustomerAccount spine. Writes are narrow and declared: log a note, create a task, update a deal''s
+    properties, and move a deal''s stage, which a person approves. Nothing deletes or changes a contact
+    or company. Authenticates with a HubSpot Service Key. Bundles a `hubspot-crm` skill that says which
+    HubSpot date answers which question.'
+  version: 0.5.0
   author: Rod Johnson
   tags:
   - integrations
   - crm
   - openapi
   - skills
-  maturity: experimental
+  maturity: beta
   category: customers
 - name: impromptu
   source: https://github.com/embabel-worlds/realm-impromptu.git
