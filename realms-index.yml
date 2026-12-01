@@ -210,10 +210,11 @@ realms:
   source: https://github.com/embabel-worlds/realm-chatwoot.git
   url: https://github.com/embabel-worlds/realm-chatwoot
   description: 'Chatwoot, the open source customer support inbox, through its OWN application API — never
-    the database. A conversation is a SupportCase and a message a SupportMessage of the business vocabulary
-    (realm-business-vocabulary, installed first), so a question asked about support cases is answered
-    here without naming Chatwoot. Every type is virtual: nothing is mirrored, and a change made in Chatwoot''s
-    own UI is what the next query sees.'
+    the database; a company is its exact domain, and a near name is a different company. A conversation
+    is a SupportCase and a message a SupportMessage of the business vocabulary (realm-business-vocabulary,
+    installed first), so a question asked about support cases is answered here without naming Chatwoot.
+    Every type is virtual: nothing is mirrored, and a change made in Chatwoot''s own UI is what the next
+    query sees.'
   version: 0.2.7
   author: Rod Johnson
   tags:
@@ -932,12 +933,13 @@ realms:
 - name: lago
   source: https://github.com/embabel-worlds/realm-lago.git
   url: https://github.com/embabel-worlds/realm-lago
-  description: 'Lago, the open source billing system, through its OWN API — never the database. A customer
-    is a BillingCustomer, a subscription a BillingSubscription and an invoice a BillingInvoice of the
-    business vocabulary (realm-business-vocabulary, installed first), so a question asked about billing
-    is answered here without naming Lago. A Lago customer also keys the CustomerAccount spine by its url,
-    which is how an account the CRM knows reaches what billing knows about it. Every type is virtual:
-    nothing is mirrored, and a change made in Lago''s own UI is what the next query sees.'
+  description: 'Lago, the open source billing system, through its OWN API — never the database; a customer
+    is named exactly, and a near name is a different customer. A customer is a BillingCustomer, a subscription
+    a BillingSubscription and an invoice a BillingInvoice of the business vocabulary (realm-business-vocabulary,
+    installed first), so a question asked about billing is answered here without naming Lago. A Lago customer
+    also keys the CustomerAccount spine by its url, which is how an account the CRM knows reaches what
+    billing knows about it. Every type is virtual: nothing is mirrored, and a change made in Lago''s own
+    UI is what the next query sees.'
   version: 0.2.8
   author: Rod Johnson
   tags:
