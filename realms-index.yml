@@ -739,7 +739,7 @@ realms:
     properties, and move a deal''s stage, which a person approves. Nothing deletes or changes a contact
     or company. Authenticates with a HubSpot Service Key. Bundles a `hubspot-crm` skill that says which
     HubSpot date answers which question.'
-  version: 0.5.0
+  version: 0.6.0
   author: Rod Johnson
   tags:
   - integrations
