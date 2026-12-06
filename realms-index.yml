@@ -595,13 +595,16 @@ realms:
 - name: google
   source: https://github.com/embabel-worlds/realm-google.git
   url: https://github.com/embabel-worlds/realm-google
-  description: Google Workspace integration — Sheets v4, Drive v3, and Docs v1, typed via vendored official
-    OpenAPI 3 specs so the LLM sees full request AND response types and doesn't have to guess request
-    grammar (especially for Sheets `values.batchUpdate` and Docs `documents.batchUpdate`, which are gnarly
-    enough that flat tool descriptions never get there). Single OAuth2 consent against a `google-workspace`
-    provider covers all three services. Bundles three Agent Skills (`google-sheets-workflows`, `google-drive-workflows`,
-    `google-docs-workflows`) that teach the workflow patterns small chat models otherwise miss.
-  version: 0.2.2
+  description: Google Drive as files you can search, open and index, plus Sheets and Docs. Drive files
+    are Files (path 'drive/<name>'), found by name, kind, owner, folder, date or content; Drive's text
+    is indexed into the documents store so it answers by meaning, with snippets. Google Workspace integration
+    — Sheets v4, Drive v3, and Docs v1, typed via vendored official OpenAPI 3 specs so the LLM sees full
+    request AND response types and doesn't have to guess request grammar (especially for Sheets `values.batchUpdate`
+    and Docs `documents.batchUpdate`, which are gnarly enough that flat tool descriptions never get there).
+    Single OAuth2 consent against a `google-workspace` provider covers all three services. Bundles three
+    Agent Skills (`google-sheets-workflows`, `google-drive-workflows`, `google-docs-workflows`) that teach
+    the workflow patterns small chat models otherwise miss.
+  version: 0.3.0
   author: Rod Johnson
   tags:
   - integrations
@@ -611,6 +614,8 @@ realms:
   - docs
   - openapi
   - skills
+  - files
+  - search
   category: productivity
 - name: gov-au
   source: https://github.com/embabel-worlds/realm-gov-au.git
