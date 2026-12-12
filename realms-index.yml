@@ -541,9 +541,9 @@ realms:
     carries the dev vocabulary''s kind (source, test, docs, build, config, data, other) and its language.
     A GitCommit is a Commit and a GitFileChange a FileChange of the dev vocabulary, so a view written
     against the vocabulary reads git as it reads a forge, and a commit here is the commit realm-github
-    links to its pull request: both carry the same `key`. Requires realm-dev-vocabulary and the appliance''s
-    `git` producer kind.'
-  version: 0.1.4
+    links to its pull request: both carry the same `key`. Needs the appliance''s `git` producer kind.
+    It declares realm-dev-vocabulary under `requires`, so installing it brings the vocabulary in first.'
+  version: 0.1.5
   author: Rod Johnson
   tags:
   - git
@@ -1496,10 +1496,11 @@ realms:
     and its stack trace), realm-polyglot-code (the repository''s files), realm-git (who last changed each
     line), realm-github (the pull request) and realm-kubernetes (what is running, at which commit). No
     jar is needed: the application''s own code is whichever stack frame names a file that is in the repository
-    at the commit that was running. Requires realm-jvm-logs, realm-polyglot-code, realm-git, realm-github,
-    realm-kubernetes and realm-dev-vocabulary. With realm-elastic-logs installed, WhatBrokeFromLogs runs
-    the same chain from the log store: counted over every event, and still there after the pod is gone.'
-  version: 0.1.3
+    at the commit that was running. Every realm a view reads is listed under requires, so installing this
+    realm brings in each one the world does not have yet. That includes realm-elastic-logs, a private
+    repository the world must be able to read: WhatBrokeFromLogs runs the same chain from the log store,
+    counted over every event, and still there after the pod is gone.'
+  version: 0.1.4
   author: Rod Johnson
   tags:
   - developer-tools
