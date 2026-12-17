@@ -210,12 +210,12 @@ realms:
   source: https://github.com/embabel-worlds/realm-chatwoot.git
   url: https://github.com/embabel-worlds/realm-chatwoot
   description: 'Chatwoot, the open source customer support inbox, through its OWN application API — never
-    the database; a company is its exact domain, and a near name is a different company. A conversation
-    is a SupportCase and a message a SupportMessage of the business vocabulary (realm-business-vocabulary,
+    the database; a company is asked for by its whole name, and a similar name is a different company.
+    A conversation is a SupportCase and a message a SupportMessage of the business vocabulary (realm-business-vocabulary,
     installed first), so a question asked about support cases is answered here without naming Chatwoot.
     Every type is virtual: nothing is mirrored, and a change made in Chatwoot''s own UI is what the next
     query sees.'
-  version: 0.2.12
+  version: 0.3.0
   author: Rod Johnson
   tags:
   - integrations
@@ -939,13 +939,13 @@ realms:
   source: https://github.com/embabel-worlds/realm-lago.git
   url: https://github.com/embabel-worlds/realm-lago
   description: 'Lago, the open source billing system, through its OWN API — never the database; a customer
-    is named exactly, and a near name is a different customer. A customer is a BillingCustomer, a subscription
-    a BillingSubscription and an invoice a BillingInvoice of the business vocabulary (realm-business-vocabulary,
+    is asked for by their whole name, and a similar name is a different customer. A customer is a BillingCustomer,
+    a subscription a BillingSubscription and an invoice a BillingInvoice of the business vocabulary (realm-business-vocabulary,
     installed first), so a question asked about billing is answered here without naming Lago. A Lago customer
     also keys the CustomerAccount spine by its url, which is how an account the CRM knows reaches what
     billing knows about it. Every type is virtual: nothing is mirrored, and a change made in Lago''s own
     UI is what the next query sees.'
-  version: 0.2.9
+  version: 0.3.0
   author: Rod Johnson
   tags:
   - integrations
@@ -1253,7 +1253,7 @@ realms:
     is a graph traversal: (t:ResearchTopic)-[:HAS_VIDEO]->(v:YouTubeVideo)-[:HAS_TRANSCRIPT]->(tr:VideoTranscript).
     Set SUPADATA_API_KEY for transcripts and video metadata (duration, stats); YOUTUBE_API_KEY for video
     search.'
-  version: 0.3.0
+  version: 0.4.0
   author: Embabel
   tags:
   - research
