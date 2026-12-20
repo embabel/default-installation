@@ -686,28 +686,8 @@ realms:
 - name: grid
   source: https://github.com/embabel-worlds/realm-grid.git
   url: https://github.com/embabel-worlds/realm-grid
-  description: 'When to run it. The carbon intensity of the electricity behind your sites, half-hour by
-    half-hour, and the number that follows from it: how much CO2 you save by moving a flexible workload
-    into the cleanest window of the day. Britain''s grid swings by a factor of three or four within a
-    single day — the same kilowatt-hour can cost 60 gCO2 or 250 depending only on when it is drawn. Nightly
-    builds, model training, batch ETL, fleet charging: none of them care what time they run, and almost
-    nobody moves them, because nobody has the number in front of them. Name a site with its outward postcode.
-    The realm reaches the regional intensity for that site right now, the national half-hourly curve for
-    the day, and what is actually generating; the views turn that into the cleanest window and the kilograms
-    saved by using it. Where realm-uk-streets is installed, every UkPlace you already watch gets the same
-    treatment without being listed twice. One source: the UK National Grid ESO carbon intensity API, which
-    is open, keyless, and needs no account.'
-  version: 0.1.2
-  author: rod
-  tags:
-  - carbon
-  - sustainability
-  - scheduling
-  - finops
-  - openapi
-  - apps
-  - handlers
-  category: science
+  description: When to run it — UK grid carbon intensity per site, and the CO2 saved by shifting a flexible
+    workload into the cleanest window. Keyless.
 - name: homelessness-vancouver-sydney
   source: https://github.com/embabel-worlds/realm-homelessness-vancouver-sydney.git
   url: https://github.com/embabel-worlds/realm-homelessness-vancouver-sydney
@@ -736,23 +716,8 @@ realms:
 - name: hubspot
   source: https://github.com/embabel-worlds/realm-hubspot.git
   url: https://github.com/embabel-worlds/realm-hubspot
-  description: 'HubSpot CRM for sales and support questions: contacts, companies, deals, tickets and activities
-    (calls, emails, meetings, notes, tasks), fetched live as virtual types and reached from owners, companies,
-    contacts and deals. Deals, companies and contacts are an Opportunity, a CrmAccount and an AccountContact
-    of the business vocabulary (realm-business-vocabulary, installed first), and a company''s domain keys
-    the CustomerAccount spine. Writes are narrow and declared: log a note, create a task, update a deal''s
-    properties, and move a deal''s stage, which a person approves. Nothing deletes or changes a contact
-    or company. Authenticates with a HubSpot Service Key. Bundles a `hubspot-crm` skill that says which
-    HubSpot date answers which question.'
-  version: 0.6.1
-  author: Rod Johnson
-  tags:
-  - integrations
-  - crm
-  - openapi
-  - skills
-  maturity: beta
-  category: customers
+  description: HubSpot CRM v3 via curated, vendored OpenAPI 3 spec — OAuth2-authenticated workspace pack
+    for embabel/assistant. End users click Authorize; admins set client app once in admin/oauth-apps.yml.
 - name: impromptu
   source: https://github.com/embabel-worlds/realm-impromptu.git
   url: https://github.com/embabel-worlds/realm-impromptu
@@ -795,28 +760,8 @@ realms:
 - name: java-code
   source: https://github.com/embabel-worlds/realm-java-code.git
   url: https://github.com/embabel-worlds/realm-java-code
-  description: 'Any Java jar''s bytecode as a graph: packages, types, fields, methods, calls, accesses
-    and casts. Read from the jar itself when a query reaches it: its packages and types (with superclass
-    and interfaces), fields (with whether each is a map, collection, array, ThreadLocal or Reference),
-    methods, which methods read and write which fields, and which methods call which - into the jar or
-    out to the JDK and other libraries - with source lines from debug info. And what the program casts
-    at run time: every checkcast and instanceof, by method and line, and each method''s branches, loops,
-    switches and handlers as compiled. Nothing is ingested and nothing is stored. Pin a jar by path and
-    traverse: `MATCH (j:Jar {path:''data/jars/x.jar''})-[:HAS_TYPE]->(t:JavaType)`. Paths resolve against
-    the world''s data/ tree, an operator-trusted root, or this realm''s own directory. Names are binary
-    class names (`pkg.Outer$Inner`), exactly as heap dumps and stack traces print them, so a heap realm
-    joins types and fields by name. Bytecode only: no source is needed, and none is read. Ships spring-core
-    6.2.18 as an example jar, with three demo views over it; every other view takes any jar. Requires
-    the appliance''s `jar` producer kind.'
-  version: 0.1.3
-  author: Rod Johnson
-  tags:
-  - java
-  - jvm
-  - bytecode
-  - code
-  - archunit
-  maturity: experimental
+  description: 'Any Java jar as an Embabel realm, read on demand: types, fields, methods, field accesses
+    and calls as a virtual graph, with spring-core as the example. Experimental.'
 - name: java-project
   source: https://github.com/embabel-worlds/realm-java-project.git
   url: https://github.com/embabel-worlds/realm-java-project
@@ -844,23 +789,8 @@ realms:
 - name: java-source-code
   source: https://github.com/embabel-worlds/realm-java-source-code.git
   url: https://github.com/embabel-worlds/realm-java-source-code
-  description: 'The Java source a jar was compiled from, read on demand and joined to its bytecode by
-    line. Reached from what realm-java-code finds in the jar: a type''s file, the code at a method, a
-    call or a field access, a method''s whole declaration, and each call site with what it passes. Read
-    where the source is, when a query reaches it - a `-sources.jar` beside the jar, a mounted checkout,
-    or a git repository at a commit - and parsed on demand. Nothing is ingested and nothing is stored.
-    Optional by design: realm-java-code answers without it, and a jar with no source found answers everything
-    but the source, with a warning saying none was found. Spans say whether the source matches the jar
-    (`matches: false` when it is another version). Ships the sources of spring-core 6.2.18, matching realm-java-code''s
-    example jar. Requires realm-java-code and the appliance''s `source-tree` producer kind (`from: jar`).'
-  version: 0.1.3
-  author: Rod Johnson
-  tags:
-  - java
-  - jvm
-  - source
-  - code
-  maturity: experimental
+  description: 'The source a Java jar was compiled from, as a graph reached from realm-java-code: files,
+    spans, declarations and call sites, read on demand from a -sources.jar, a checkout or a git commit.'
 - name: jheapo
   source: https://github.com/embabel-worlds/realm-jheapo.git
   url: https://github.com/embabel-worlds/realm-jheapo
@@ -978,17 +908,6 @@ realms:
 - name: legal
   source: https://github.com/embabel-worlds/realm-legal.git
   url: https://github.com/embabel-worlds/realm-legal
-  description: 'Legal document intelligence: typed, graph-cached clause extraction over ingested contracts
-    — (d:Document)-[:HAS_CLAUSES]->(c:Clause) — with a clause vocabulary drawn from CUAD''s 41 expert
-    categories. Ask "what does the MSA say about liability caps?" and get the actual clause rows, extracted
-    once per document and served from the graph thereafter.'
-  version: 0.1.0
-  author: Embabel
-  tags:
-  - legal
-  - contracts
-  - extraction
-  category: compliance
 - name: markdown-memory
   source: https://github.com/embabel-worlds/realm-markdown-memory.git
   url: https://github.com/embabel-worlds/realm-markdown-memory
@@ -1340,27 +1259,8 @@ realms:
 - name: spring
   source: https://github.com/embabel-worlds/realm-spring.git
   url: https://github.com/embabel-worlds/realm-spring
-  description: 'Your Spring application, explained before anything is changed — free, and for every Spring
-    developer. Point it at a project (a GitHub repository, or a folder of yours) and it reads the code,
-    the build and the configuration where they live: the beans you declare and under which profiles, the
-    settings Spring Boot does not recognise or has deprecated, the APIs that block an upgrade (javax,
-    WebSecurityConfigurerAdapter, field injection, @MockBean, JUnit 4, …), the versions you override against
-    Spring Boot''s own, the vulnerabilities in what you resolve and the version that fixes each, and how
-    long your Spring Boot line is still supported. Every finding links to its line and lands in a debt
-    inbox you can work through. Give it a running application''s actuator output and it explains the runtime
-    too: why a bean was not created, in Spring''s own words, which property source won, and what actually
-    shipped. Not affiliated with or endorsed by the Spring team or Broadcom. Built on realm-java-project,
-    which it requires, and the appliance''s `actuator`, `jar` and `maven` producer kinds.'
-  version: 0.1.0
-  author: Embabel
-  tags:
-  - spring
-  - spring-boot
-  - java
-  - upgrade
-  - cve
-  - configuration
-  maturity: experimental
+  description: 'Your Spring app explained before anything changes: stack, support, upgrade path, CVEs
+    with downloadable fixes, config problems, and a debt inbox. Free.'
 - name: start-here-building
   source: https://github.com/embabel-worlds/realm-start-here-building.git
   url: https://github.com/embabel-worlds/realm-start-here-building
