@@ -361,6 +361,25 @@ realms:
   - evidence
   - health
   category: science
+- name: elastic-logs
+  source: https://github.com/embabel-worlds/realm-elastic-logs.git
+  url: https://github.com/embabel-worlds/realm-elastic-logs
+  description: 'A service''s failures, counted where its logs already are: an Elasticsearch cluster the
+    team''s log shipper writes to. The cluster groups every event that carries a stack trace by what failed
+    and answers in one search, so a question costs the same over a hundred events or a hundred million,
+    and only one sample stack trace per failure is fetched. Nothing is copied and nothing changes in how
+    logs are shipped: what failed is read from each event''s text at query time. It expects events that
+    keep a stack trace with the line that logged it and carry the pod''s labels, which is what Filebeat''s
+    Kubernetes discovery produces. Read-only. Give it an API key or a user that can read the log indices.'
+  version: 0.1.3
+  author: Rod Johnson
+  tags:
+  - elasticsearch
+  - logs
+  - operations
+  - developer-tools
+  maturity: experimental
+  category: developer
 - name: email
   source: https://github.com/embabel-worlds/realm-email.git
   url: https://github.com/embabel-worlds/realm-email
