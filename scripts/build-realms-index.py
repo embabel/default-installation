@@ -171,7 +171,7 @@ def manifest(full_name: str) -> dict | None:
 def needs_update(full_name: str, declared: dict) -> bool:
     """
     Whether the realm's functions are only a Node bundle that names no host. An appliance does not
-    offer those until the realm moves them to WebAssembly; the rest of the realm works.
+    offer those, or anything in the realm that uses them, until the realm moves them to WebAssembly.
     """
     if declared.get("host"):
         return False
