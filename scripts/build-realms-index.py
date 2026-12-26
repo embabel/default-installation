@@ -61,6 +61,7 @@ CARRIED = ("description", "version", "author", "tags", "maturity")
 MATURITIES = {"experimental", "beta", "stable", "deprecated"}
 
 CATEGORIES_FILE = Path(__file__).resolve().parent.parent / "realm-categories.yml"
+INDEX_FILE = CATEGORIES_FILE.with_name("realms-index.yml")
 
 
 def categories() -> list[dict]:
@@ -117,6 +118,10 @@ def token() -> str:
     )
 
 
+# What could not be read this run, as opposed to what is not there.
+UNREAD: set[str] = set()
+
+
 def get(url: str, accept: str = "application/vnd.github+json") -> bytes | None:
     request = urllib.request.Request(url, headers={
         "Accept": accept,
@@ -131,6 +136,7 @@ def get(url: str, accept: str = "application/vnd.github+json") -> bytes | None:
         # else is worth seeing, because a silent 403 would quietly shrink the catalogue.
         if e.code != 404:
             print(f"  ! {url} → HTTP {e.code}", file=sys.stderr)
+            UNREAD.add(url)
         return None
 
 
@@ -162,6 +168,7 @@ def manifest(full_name: str) -> dict | None:
             loaded = yaml.safe_load(raw.decode())
         except yaml.YAMLError as e:
             print(f"  ! {full_name}/{name} is not readable YAML: {e}", file=sys.stderr)
+            UNREAD.add(f"{API}/repos/{full_name}/contents/{name}")
             return None
         if isinstance(loaded, dict):
             return loaded
@@ -190,7 +197,15 @@ def needs_update(full_name: str, declared: dict) -> bool:
     return isinstance(built, dict) and bool(built.get("entries"))
 
 
-def entry(repo: dict, known: list[str]) -> dict | None:
+def marked() -> set[str]:
+    """The realms the published index says need an update."""
+    import yaml
+
+    published = yaml.safe_load(INDEX_FILE.read_text()) if INDEX_FILE.exists() else None
+    return {r["name"] for r in (published or {}).get("realms", []) if r.get("needsUpdate")}
+
+
+def entry(repo: dict, known: list[str], before: set[str]) -> dict | None:
     name = repo["name"]
     for prefix in ("realm-", "pack-"):
         if name.startswith(prefix):
@@ -236,7 +251,11 @@ def entry(repo: dict, known: list[str]) -> dict | None:
         out["category"] = category
     elif problem:
         print(f"  ! {display} {problem} — dropped", file=sys.stderr)
-    if needs_update(repo["full_name"], declared):
+    stale = needs_update(repo["full_name"], declared)
+    # A read that failed says nothing about the realm, so what was published stands.
+    if any(url.startswith(f"{API}/repos/{repo['full_name']}/") for url in UNREAD):
+        stale = display in before
+    if stale:
         out["needsUpdate"] = True
     return out
 
@@ -249,8 +268,9 @@ def main() -> None:
 
     listed = categories()
     known = [c["id"] for c in listed]
+    before = marked()
     entries = sorted(
-        (e for e in (entry(r, known) for r in repos()) if e),
+        (e for e in (entry(r, known, before) for r in repos()) if e),
         key=lambda e: e["name"],
     )
     claims = sum(1 for e in entries if "maturity" in e)
@@ -261,7 +281,7 @@ def main() -> None:
         "categories": listed,
         "realms": entries,
     }
-    target = Path(__file__).resolve().parent.parent / "realms-index.yml"
+    target = INDEX_FILE
     header = (
         "# The realm catalogue, as one document an appliance can read with no token.\n"
         "#\n"
