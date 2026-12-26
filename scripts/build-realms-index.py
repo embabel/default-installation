@@ -168,6 +168,28 @@ def manifest(full_name: str) -> dict | None:
     return None
 
 
+def needs_update(full_name: str, declared: dict) -> bool:
+    """
+    Whether the realm's functions are only a Node bundle that names no host. An appliance does not
+    offer those until the realm moves them to WebAssembly; the rest of the realm works.
+    """
+    if declared.get("host"):
+        return False
+    listed = get(f"{API}/repos/{full_name}/git/trees/HEAD?recursive=1")
+    paths = {f["path"] for f in json.loads(listed).get("tree", [])} if listed else set()
+    if "dist/manifest.json" not in paths or "realm.ts" in paths or "dist/handlers.wasm" in paths:
+        return False
+    if any(p.startswith("wasm/handlers.") for p in paths):
+        return False
+    raw = get(f"{API}/repos/{full_name}/contents/dist/manifest.json", accept="application/vnd.github.raw+json")
+    try:
+        built = json.loads(raw) if raw else {}
+    except ValueError as e:
+        print(f"  ! {full_name}/dist/manifest.json is not readable JSON: {e}", file=sys.stderr)
+        return False
+    return isinstance(built, dict) and bool(built.get("entries"))
+
+
 def entry(repo: dict, known: list[str]) -> dict | None:
     name = repo["name"]
     for prefix in ("realm-", "pack-"):
@@ -214,6 +236,8 @@ def entry(repo: dict, known: list[str]) -> dict | None:
         out["category"] = category
     elif problem:
         print(f"  ! {display} {problem} — dropped", file=sys.stderr)
+    if needs_update(repo["full_name"], declared):
+        out["needsUpdate"] = True
     return out
 
 
@@ -248,12 +272,18 @@ def main() -> None:
         "# `categories` is realm-categories.yml, the authoritative list; a realm's `category` is on it\n"
         "# or is not carried.\n"
         "#\n"
+        "# `needsUpdate` is read from what the realm ships: its functions do not run until its author\n"
+        "# moves them to WebAssembly. A realm that needs nothing carries no such line.\n"
+        "#\n"
         "# Public repositories only: a private realm's clone URL is no use to anybody who cannot\n"
         "# see it. An appliance with a token still finds those by scanning directly.\n"
     )
     target.write_text(header + yaml.safe_dump(document, sort_keys=False, allow_unicode=True, width=100))
     print(f"{len(entries)} realms → {target} ({claims} declare a maturity, "
           f"{len(entries) - len(uncategorised)} a category)")
+    stale = [e["name"] for e in entries if e.get("needsUpdate")]
+    if stale:
+        print(f"  ! needs an update: {', '.join(stale)}", file=sys.stderr)
     if uncategorised:
         print(f"  ! no category: {', '.join(uncategorised)}", file=sys.stderr)
 
