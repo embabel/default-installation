@@ -13,7 +13,9 @@ GENERATED, never hand-edited: a hand-maintained catalogue drifts from the repos 
 stale `maturity` claim is worse than none — it either hides a realm that was finished months ago or
 vouches for one that has since been torn up.
 
-Run it with a token (the scan reads every manifest, one request per repo):
+One line is not the manifest's: `needsUpdate`, read from the files the realm ships (`needs_update`).
+
+Run it with a token (the scan reads every manifest and file list, two or three requests per repo):
 
     GITHUB_TOKEN=$(gh auth token) python3 scripts/build-realms-index.py
 
@@ -182,8 +184,11 @@ def needs_update(full_name: str, declared: dict) -> bool:
     """
     if declared.get("host"):
         return False
-    listed = get(f"{API}/repos/{full_name}/git/trees/HEAD?recursive=1")
-    paths = {f["path"] for f in json.loads(listed).get("tree", [])} if listed else set()
+    tree = f"{API}/repos/{full_name}/git/trees/HEAD?recursive=1"
+    listed = json.loads(get(tree) or b"{}")
+    if listed.get("truncated"):
+        UNREAD.add(tree)
+    paths = {f["path"] for f in listed.get("tree", [])}
     if "dist/manifest.json" not in paths or "realm.ts" in paths or "dist/handlers.wasm" in paths:
         return False
     if any(p.startswith("wasm/handlers.") for p in paths):
