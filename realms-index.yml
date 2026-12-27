@@ -356,7 +356,7 @@ realms:
     a question needs, records how much of the registry each search covered, and never mirrors a registry.
     Sponsors, sites and investigators resolve to shared company, institution and researcher profiles through
     realm-research.
-  version: 0.2.3
+  version: 0.3.0
   author: Rod Johnson
   tags:
   - clinical-trials
@@ -365,7 +365,6 @@ realms:
   - evidence
   - health
   category: science
-  needsUpdate: true
 - name: elastic-logs
   source: https://github.com/embabel-worlds/realm-elastic-logs.git
   url: https://github.com/embabel-worlds/realm-elastic-logs
@@ -628,7 +627,7 @@ realms:
     Single OAuth2 consent against a `google-workspace` provider covers all three services. Bundles three
     Agent Skills (`google-sheets-workflows`, `google-drive-workflows`, `google-docs-workflows`) that teach
     the workflow patterns small chat models otherwise miss.
-  version: 0.3.0
+  version: 0.4.0
   author: Rod Johnson
   tags:
   - integrations
@@ -641,7 +640,6 @@ realms:
   - files
   - search
   category: productivity
-  needsUpdate: true
 - name: gov-au
   source: https://github.com/embabel-worlds/realm-gov-au.git
   url: https://github.com/embabel-worlds/realm-gov-au
@@ -804,7 +802,7 @@ realms:
     the `research` realm installed, for `gateway.brave.webSearch`, plus a BRAVE_API_KEY. Without it the
     catalogue, the ratings, the listening record and every titles-only view still work; only the listen
     and score links go quiet.'
-  version: 0.2.5
+  version: 0.3.0
   author: Rod Johnson
   tags:
   - music
@@ -817,7 +815,6 @@ realms:
   - personalities
   maturity: experimental
   category: lifestyle
-  needsUpdate: true
 - name: java-code
   source: https://github.com/embabel-worlds/realm-java-code.git
   url: https://github.com/embabel-worlds/realm-java-code
