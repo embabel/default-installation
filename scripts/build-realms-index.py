@@ -178,148 +178,41 @@ def manifest(full_name: str) -> dict | None:
     return None
 
 
-# One token of a `realm.ts`. A quote, a backtick or a comment left open matches none of the whole
-# forms, falls through to `mark`, and is refused there.
-TOKEN = re.compile(
-    r"""(?P<skip>\s+|//[^\n]*|/\*.*?\*/)
-      | (?P<text>"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')
-      | (?P<template>`(?:[^`\\]|\\.)*`)
-      | (?P<word>[\w$]+)
-      | (?P<mark>\.\.\.|.)""",
-    re.DOTALL | re.VERBOSE,
-)
-REGEX = re.compile(r"/(?![*/])(?:[^/\\\[\n]|\\.|\[(?:[^\]\\\n]|\\.)*\])+/\w*")
-OPENS = {"{": "}", "[": "]", "(": ")"}
+# The object a `realm.ts` exports by default, laid out the usual way: its own keys are indented by two
+# spaces, and the first line that starts with `}` ends it.
+REALM_TS = re.compile(
+    r"^export default (?:defineRealm\()?\{\n((?:(?!\}).*\n)*)\}(?:\)| satisfies \w+| as \w+)?;?$", re.MULTILINE)
+# A line of that object's own that names a host, or that could bring one in: a spread, a computed key.
+HOST_LINE = re.compile(r"^  (?! |//)(?:\[|.*(?:\bhost\b[\"']? ?[:,(]|\.\.\.[\w(])).*$", re.MULTILINE)
+HOST = re.compile(r"""  ["']?host["']? ?: ?["']([^"'\\]*)["'](?: as const)?,?(?: *//.*)?""")
+FUNCTIONS = re.compile(
+    r"""^  ["']?(?:handlers|typeMethods)\b(?!["']? ?: ?(?:\{ ?\}|\[ ?\]|undefined|null),?$)""", re.MULTILINE)
 
 
-class Unclear(Exception):
-    """A `realm.ts` written in a way the text alone does not settle."""
-
-
-def tokens(source: str) -> list[tuple[str, str]]:
-    """The code of a `realm.ts` as (kind, text), without its comments."""
-    found: list[tuple[str, str]] = []
-    at = 0
-    while at < len(source):
-        match = TOKEN.match(source, at)
-        kind, text = match.lastgroup, match.group()
-        if kind == "mark" and text == "/":
-            # A slash after a value divides; anywhere else it opens a regular expression.
-            before = found[-1] if found else ("mark", "")
-            divides = before[1] in (")", "]", "}") or (before[0] != "mark" and before[1] != "return")
-            if not divides:
-                match = REGEX.match(source, at)
-                if not match:
-                    raise Unclear("a slash that closes nothing")
-                kind, text = "regex", match.group()
-        elif kind == "mark" and text in "\"'`":
-            raise Unclear("a quote that is not closed")
-        elif kind == "template" and "${" in text and "}" not in text[text.rfind("${"):]:
-            raise Unclear("a template inside a template")
-        if kind != "skip":
-            found.append((kind, text))
-        at = match.end()
-    return found
-
-
-def closing(code: list[tuple[str, str]], start: int) -> int:
-    """Where the bracket opened at `start` closes."""
-    waiting: list[str] = []
-    for at in range(start, len(code)):
-        kind, text = code[at]
-        if kind != "mark":
-            continue
-        if text in OPENS:
-            waiting.append(OPENS[text])
-        elif text in OPENS.values():
-            if waiting.pop() != text:
-                break
-            if not waiting:
-                return at
-    raise Unclear("brackets that do not match")
-
-
-def exported(code: list[tuple[str, str]]) -> list[tuple[str, str]]:
-    """What is between the braces of the object a `realm.ts` exports by default."""
-    texts = [text if kind in ("word", "mark") else "" for kind, text in code]
-    starts = [i + 2 for i in range(len(texts) - 1) if texts[i:i + 2] == ["export", "default"]]
-    if len(starts) != 1:
-        raise Unclear("no single default export")
-    start = starts[0]
-    if texts[start:start + 2] == ["defineRealm", "("]:
-        start += 2
-    elif code[start:] and code[start][0] == "word":
-        # `const realm = {...}; export default realm`, when nothing else touches that name.
-        name = texts[start]
-        # Another object's key of the same name is no use of it.
-        uses = [i for i, text in enumerate(texts)
-                if text == name and (texts[i - 1] == "const" or texts[i + 1:i + 2] != [":"])]
-        if len(uses) != 2 or uses[1] != start or texts[uses[0] - 1] != "const":
-            raise Unclear("the default export is not an object written out")
-        start = uses[0] + 1
-        if texts[start:start + 1] == [":"]:
-            start += 2
-        if texts[start:start + 1] != ["="]:
-            raise Unclear("the default export is not an object written out")
-        start += 1
-    if texts[start:start + 1] != ["{"]:
-        raise Unclear("the default export is not an object written out")
-    end = closing(code, start)
-    # `satisfies Realm`, `;`, the call's own bracket or the next statement; an operator is not.
-    if code[end + 1:] and code[end + 1][0] != "word" and texts[end + 1] not in (";", ")"):
-        raise Unclear("the default export is worked out")
-    return code[start + 1:end]
-
-
-def members(body: list[tuple[str, str]]) -> dict[str, list[tuple[str, str]]]:
-    """An object's own keys and the tokens of each value. The last of two equal keys wins."""
-    found: dict[str, list[tuple[str, str]]] = {}
-    at = 0
-    while at < len(body):
-        end = at
-        while end < len(body) and body[end] != ("mark", ","):
-            end = closing(body, end) + 1 if body[end][0] == "mark" and body[end][1] in OPENS else end + 1
-        member = body[at:end]
-        at = end + 1
-        if not member:
-            continue
-        kind, key = member[0]
-        if kind == "text" and "\\" not in key:
-            key = key[1:-1]
-        elif kind != "word":
-            raise Unclear("a spread or a computed key")
-        if len(member) == 1:
-            found[key] = member
-        elif member[1] == ("mark", ":"):
-            found[key] = member[2:]
-        elif member[1] == ("mark", "("):
-            found[key] = member[1:]
-        else:
-            raise Unclear("a key that is not plain")
-    return found
-
-
-def docker_in_realm_ts(source: str) -> bool:
+def docker_in_realm_ts(source: str) -> bool | None:
     """
-    Whether a `realm.ts` puts its functions in Docker. An appliance evaluates the file and takes
-    `host` from the object it exports by default; this reads the same field from the text and never
-    runs it. So it answers only for an object written out in the file whose `host` is a plain
-    string, and raises `Unclear` for a spread, a constant, a condition or anything else that
-    decides the host elsewhere. A `handlers` written as a name counts as having functions.
+    Whether a `realm.ts` puts its functions in Docker, or None when its text does not settle it. An
+    appliance evaluates the file; this never runs it, and answers yes only when one plain
+    `host: "docker"` line stands among the exported object's own keys and nothing else there could
+    decide the host. Functions in any language are listed in `handlers` or `typeMethods`; one
+    written as a name counts as having some.
     """
-    declared = members(exported(tokens(source)))
-    nothing = ([("word", "undefined")], [("word", "null")])
-    empty = ([("mark", "{"), ("mark", "}")], [("mark", "["), ("mark", "]")])
-    if all(declared.get(key, nothing[0]) in nothing + empty for key in ("handlers", "typeMethods")):
+    source = source.replace("\r\n", "\n")
+    realm = REALM_TS.search(source) if source.count("export default") == 1 else None
+    if not realm:
+        return None
+    if not FUNCTIONS.search(realm[1]):
         return False
-    host = declared.get("host", nothing[0])
-    if host in nothing:
-        return False
-    if host[1:] == [("word", "as"), ("word", "const")]:
-        host = host[:1]
-    if len(host) != 1 or host[0][0] != "text" or "\\" in host[0][1]:
-        raise Unclear("a host that is not a plain string")
-    return host[0][1][1:-1].strip().lower() == "docker"
+    lines = list(HOST_LINE.finditer(realm[1]))
+    if not lines:
+        return None if re.search(r"""\bhost["']? ?: ?["'`]docker""", source) else False
+    host = HOST.fullmatch(lines[0][0])
+    before = source[:realm.start(1) + lines[0].start()]
+    # A line inside a comment or a template string is not code.
+    inside = before.rfind("/*") > before.rfind("*/") or before.count("`") % 2
+    if len(lines) > 1 or not host or inside:
+        return None
+    return host[1].strip().lower() == "docker"
 
 
 def needs_update(full_name: str, declared: dict) -> bool:
@@ -343,12 +236,11 @@ def needs_update(full_name: str, declared: dict) -> bool:
         raw = get(f"{contents}/realm.ts", accept="application/vnd.github.raw+json")
         if raw is None:
             return False
-        try:
-            return docker_in_realm_ts(raw.decode(errors="replace"))
-        except Unclear as e:
-            print(f"  ! {full_name}/realm.ts does not say plainly where its functions run ({e}) — "
-                  "not marked", file=sys.stderr)
-            return False
+        docker = docker_in_realm_ts(raw.decode(errors="replace"))
+        if docker is None:
+            print(f"  ! {full_name}/realm.ts does not say plainly where its functions run — not marked",
+                  file=sys.stderr)
+        return bool(docker)
     host = str(declared.get("host") or "").strip().lower()
     if host not in ("", "docker"):
         return False

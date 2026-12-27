@@ -7,6 +7,7 @@ import contextlib
 import importlib.util
 import io
 import json
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -74,20 +75,21 @@ class NeedsUpdateTest(unittest.TestCase):
             '  host: "docker",\n' + handlers,
             handlers + "\n  'host': 'docker' as const",
             '  host: "docker",\n  handlers,',
-            '  host: "wasm", host: "docker",\n  typeMethods: [{ on: "Demo" }],',
-            '  pattern: /["{]/, half: 4 / 2, note: `${1} {`,\n  host: "docker",\n' + handlers,
+            '  host: "docker", // for now\n  typeMethods: [{ on: "Demo" }],',
+            '  // Set host: "wasm" once it moves.\n  note: `${1} {`,\n  host: "docker",\n' + handlers,
+            '  runtime: "python",\n  host: "docker",\n' + handlers,
         ):
             with self.subTest(fields):
                 self.assertTrue(self.ts(realm_ts(fields)))
         self.assertEqual(self.said.getvalue(), "")
 
     def test_the_ways_a_realm_ts_exports_its_object(self):
-        body = '{ name: "demo", host: "docker", handlers, types: { realm: { type: "string" } } }'
+        body = '{\n  name: "demo",\n  host: "docker",\n  handlers,\n  types: {\n    realm: { host: "wasm" },\n  },\n}'
         for source in (
             f"export default defineRealm({body});",
             f"export default {body}",
             f"export default {body} as Realm;\nfunction later() {{}}",
-            f"const realm: Realm = {body};\nexport default realm;",
+            f"export default {body};\n".replace("\n", "\r\n"),
         ):
             with self.subTest(source):
                 self.assertTrue(self.ts(source))
@@ -95,9 +97,9 @@ class NeedsUpdateTest(unittest.TestCase):
     def test_wasm_by_default_in_realm_ts(self):
         handlers = "\n  handlers: { look: {} },"
         for fields in (
-            '  host: "wasm",\n  description: "Built for Wasm and for host: \\"docker\\",",',
-            '  // host: "docker",\n  /* host: "docker", */\n  host: "wasm",',
-            '  host: "wasm",\n  types: { Box: { host: "docker" } },',
+            '  host: "wasm",\n  description: "Built for Wasm, and for the host \\"docker\\" too",',
+            '  // host: "docker",\n  host: "wasm",',
+            '  host: "wasm",\n  types: {\n    Box: { host: "docker" },\n  },',
             '  tags: ["docker"],',
         ):
             with self.subTest(fields):
@@ -105,40 +107,55 @@ class NeedsUpdateTest(unittest.TestCase):
         self.assertEqual(self.said.getvalue(), "")
 
     def test_docker_in_realm_ts_with_no_functions(self):
-        for fields in ('  host: "docker",', '  host: "docker", handlers: {}, typeMethods: [],'):
+        for fields in ('  host: "docker",', '  host: "docker",\n  handlers: {},\n  typeMethods: [],'):
             with self.subTest(fields):
                 self.assertFalse(self.ts(realm_ts(fields)))
 
     def test_realm_ts_decides_over_realm_yml(self):
-        handlers = " handlers: { look: {} },"
+        handlers = "\n  handlers: { look: {} },"
         self.assertFalse(self.ts(realm_ts('  host: "wasm",' + handlers), {"host": "docker"}))
         self.assertTrue(self.ts(realm_ts('  host: "docker",' + handlers), {"host": "wasm"}))
 
     def test_a_realm_ts_that_does_not_settle_it_is_not_marked_and_is_named(self):
-        handlers = " handlers: { look: {} },"
+        handlers = "\n  handlers: { look: {} },"
+        docker = '  host: "docker",' + handlers
         for source in (
+            realm_ts('  host: HOST === "docker" ? "docker" : "wasm",' + handlers),
             realm_ts("  host: HOST," + handlers),
-            realm_ts('  host: small ? "wasm" : "docker",' + handlers),
+            realm_ts("  host," + handlers),
             realm_ts("  host: `docker`," + handlers),
-            realm_ts('  host: "docker",' + handlers + " ...rest,"),
-            realm_ts('  host: "docker", ["ho" + "st"]: "wasm",' + handlers),
+            realm_ts(docker + "\n  ...rest,"),
+            realm_ts(docker + '\n  ["ho" + "st"]: "wasm",'),
+            realm_ts(docker + '\n  version: "1", host: "wasm",'),
             realm_ts('  get host() { return "docker" },' + handlers),
-            'export default build({ host: "docker", handlers });',
-            'export default { host: "docker", handlers }.other;',
-            'const realm = { host: "docker", handlers };\nrealm.host = "wasm";\nexport default realm;',
+            realm_ts("  /*\n" + docker + "\n  */" + handlers),
+            realm_ts("  description: `\n" + docker + "\n  `," + handlers),
+            realm_ts('  types: { Box: { host: "docker" } },' + handlers),
+            "/*\n" + realm_ts(docker) + "*/\nexport default other;",
+            "export default build({\n" + docker + "\n});",
+            "export default {\n" + docker + "\n}.other;",
+            "export default defineRealm({\n" + docker + '\n}).with({ host: "wasm" });',
+            "const realm = {\n" + docker + '\n};\nrealm.host = "wasm";\nexport default realm;',
             'export { realm as default } from "./realm/index.ts";',
-            'export default { host: "docker", handlers',
-            'export default { host: "docker", note: "open, handlers };',
+            "export default {\n" + docker,
             "export default",
             "",
         ):
             with self.subTest(source):
-                self.said.truncate(0)
+                self.said.seek(0)
+                self.said.truncate()
                 self.assertFalse(self.ts(source))
                 self.assertIn(f"{REPO}/realm.ts", self.said.getvalue())
 
+    def test_odd_text_is_read_in_little_time(self):
+        for text in (")/*", "export default {\n", "export default {", "`", "  ...", "  host ", "  host: ", "\n", " "):
+            with self.subTest(text):
+                started = time.monotonic()
+                self.assertFalse(self.ts(realm_ts("  handlers,\n" + text * (200_000 // len(text)))))
+                self.assertLess(time.monotonic() - started, 5)
+
     def test_a_realm_ts_costs_one_request_more_than_its_file_list(self):
-        self.ts(realm_ts('  host: "docker", handlers,'))
+        self.ts(realm_ts('  host: "docker",\n  handlers,'))
         self.assertEqual(len(self.asked), 2)
 
     def test_a_realm_ts_that_could_not_be_read_keeps_its_published_mark(self):
