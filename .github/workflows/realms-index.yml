@@ -14,6 +14,8 @@ on:
     - cron: '17 * * * *'
   workflow_dispatch:
   push:
+    # A branch keeps the catalogue it started from: main rebuilds it when the branch is merged.
+    branches: [main]
     paths:
       - scripts/build-realms-index.py
       - realm-categories.yml
@@ -31,6 +33,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install pyyaml
+      - name: Test the script
+        run: python3 -m unittest discover -s scripts
       - name: Build the index
         env:
           # The workflow's own token is enough because the index lists PUBLIC repositories only,

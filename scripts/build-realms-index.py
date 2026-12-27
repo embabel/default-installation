@@ -54,7 +54,13 @@ SOURCES = [("embabel-worlds", "orgs"), ("embabel", "orgs")]
 # and the rest are forks of the unrelated Realm mobile database's SDKs, which the `realm-` prefix
 # collects by accident. The index applies no exclusions of its own, so a name listed here WOULD be
 # offered — hence this list, in step with GitHubRealmDirectoryProperties.DEFAULT_EXCLUDED_REALMS.
-EXCLUDED = {"spec", "swift", "js", "core", "java", "dotnet", "kotlin", "cocoa", "dart"}
+# A realm this catalogue has stopped offering goes last, with the reason beside it.
+EXCLUDED = {
+    "spec", "swift", "js", "core", "java", "dotnet", "kotlin", "cocoa", "dart",
+    # A demo of a compiled Python package, so it runs in Docker, which realms are moving away from,
+    # and it can't move to WebAssembly without losing what it demonstrates.
+    "trail-native",
+}
 
 # Manifest keys worth carrying. `maturity` is the one this index was built for; the others make the
 # catalogue worth reading on its own, since a public scan has only the repo's one-line description.
