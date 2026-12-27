@@ -79,20 +79,20 @@ realms:
   source: https://github.com/embabel-worlds/realm-astrology.git
   url: https://github.com/embabel-worlds/realm-astrology
   description: 'Natal charts, transits and the sky over anything you have a timestamp for. The ephemeris
-    is in the realm''s own bundle, so a chart needs no network, no key and no account: positions from
-    astronomy-engine, which agrees with NASA JPL Horizons to under an arcsecond on a planet, and houses,
-    ascendant and — the thing that is actually hard — the birthplace''s historical time zone from deepnatal,
-    which refuses to cast a chart rather than guess at a daylight-saving hole or a pre-standard-time zone.
-    Everything is a Virtual Cypher hop from a pinned key, so a chart is a query and a REST call rather
-    than only a page: pin a BirthMoment for the chart, its placements, its aspects and its cusps; a TransitDay
-    for what the sky is doing to it; a SkyMoment for the sky over any instant at all, which is how a commit,
+    is part of the realm''s own code, so a chart needs no network, no key and no account: positions from
+    astronomy-engine, which agrees with NASA JPL Horizons to under an arcsecond on Mars and a few on most
+    of the rest, and houses worked out from its sidereal time. The thing that is actually hard is the
+    birthplace''s historical clock: that comes from the IANA time zone database, and a birth is refused
+    rather than guessed at when the clocks skipped it or when nothing says which clock was kept. Everything
+    is a Virtual Cypher hop from a pinned key, so a chart is a query and a REST call rather than only
+    a page: pin a BirthMoment for the chart, its placements, its aspects and its cusps; a TransitDay for
+    what the sky is doing to it; a SkyMoment for the sky over any instant at all, which is how a commit,
     a failed build or a closed deal gets a sky over it. What makes it unusual is that it tells you how
-    good it is. Every chart carries how far its two independent ephemerides disagreed, whether Placidus
-    had to be abandoned for the latitude, whether another time zone is defensible for those coordinates,
-    and whether an unknown birth time leaves the Moon''s sign undecided. And VERIFIED_BY audits the arithmetic
-    against NASA, live, for any chart — so the numbers are checkable rather than merely confident. Keyless.
-    Nothing to configure.'
-  version: 0.1.6
+    good it is. Every chart carries whether Placidus had to be abandoned for the latitude, whether another
+    time zone or a repeated hour leaves the birth time in doubt, and whether an unknown birth time leaves
+    the Moon''s sign undecided. And VERIFIED_BY audits the arithmetic against NASA, live, for any chart
+    — so the numbers are checkable rather than merely confident. Keyless. Nothing to configure.'
+  version: 0.2.0
   author: Rod Johnson
   tags:
   - astrology
@@ -355,7 +355,7 @@ realms:
     a question needs, records how much of the registry each search covered, and never mirrors a registry.
     Sponsors, sites and investigators resolve to shared company, institution and researcher profiles through
     realm-research.
-  version: 0.3.0
+  version: 0.3.1
   author: Rod Johnson
   tags:
   - clinical-trials
@@ -626,7 +626,7 @@ realms:
     Single OAuth2 consent against a `google-workspace` provider covers all three services. Bundles three
     Agent Skills (`google-sheets-workflows`, `google-drive-workflows`, `google-docs-workflows`) that teach
     the workflow patterns small chat models otherwise miss.
-  version: 0.4.0
+  version: 0.4.1
   author: Rod Johnson
   tags:
   - integrations
@@ -967,14 +967,13 @@ realms:
     also keys the CustomerAccount spine by its url, which is how an account the CRM knows reaches what
     billing knows about it. Every type is virtual: nothing is mirrored, and a change made in Lago''s own
     UI is what the next query sees.'
-  version: 0.3.0
+  version: 0.4.0
   author: Rod Johnson
   tags:
   - integrations
   - billing
   maturity: experimental
   category: finance
-  needsUpdate: true
 - name: lds-scriptures
   source: https://github.com/embabel-worlds/realm-lds-scriptures.git
   url: https://github.com/embabel-worlds/realm-lds-scriptures
@@ -1054,7 +1053,7 @@ realms:
     ground seen rather than asked for: search the films you''ve rated, follow "more like this" into unseen
     ones, see where each streams, read the taste summary the ratings add up to, and find newly released
     films matching that taste via live web search — under a choice of cinema themes.'
-  version: 0.8.0
+  version: 0.8.1
   author: Rod Johnson
   tags:
   - movies
@@ -1137,7 +1136,7 @@ realms:
     by Odoo''s own domain, a single company or deal is one call, and every relation is one the ORM declares
     — nothing is guessed. Ships a skill that teaches a coding agent to extend the realm for a customer''s
     custom modules by reading fields_get through this same API.'
-  version: 0.2.11
+  version: 0.2.12
   author: Rod Johnson
   tags:
   - integrations
@@ -1446,10 +1445,6 @@ realms:
   - hebrew
   - reference
   maturity: experimental
-- name: trail-native
-  source: https://github.com/embabel-worlds/realm-trail-native.git
-  url: https://github.com/embabel-worlds/realm-trail-native
-  description: A Docker Python realm demo with pinned native wheels for Linux ARM64 and x86-64.
 - name: trail-planner
   source: https://github.com/embabel-worlds/realm-trail-planner.git
   url: https://github.com/embabel-worlds/realm-trail-planner
