@@ -13,7 +13,9 @@ GENERATED, never hand-edited: a hand-maintained catalogue drifts from the repos 
 stale `maturity` claim is worse than none — it either hides a realm that was finished months ago or
 vouches for one that has since been torn up.
 
-Run it with a token (the scan reads every manifest, one request per repo):
+One line is not the manifest's: `needsUpdate`, read from the files the realm ships (`needs_update`).
+
+Run it with a token (the scan reads every manifest and file list, two or three requests per repo):
 
     GITHUB_TOKEN=$(gh auth token) python3 scripts/build-realms-index.py
 
@@ -61,6 +63,7 @@ CARRIED = ("description", "version", "author", "tags", "maturity")
 MATURITIES = {"experimental", "beta", "stable", "deprecated"}
 
 CATEGORIES_FILE = Path(__file__).resolve().parent.parent / "realm-categories.yml"
+INDEX_FILE = CATEGORIES_FILE.with_name("realms-index.yml")
 
 
 def categories() -> list[dict]:
@@ -117,6 +120,10 @@ def token() -> str:
     )
 
 
+# What could not be read this run, as opposed to what is not there.
+UNREAD: set[str] = set()
+
+
 def get(url: str, accept: str = "application/vnd.github+json") -> bytes | None:
     request = urllib.request.Request(url, headers={
         "Accept": accept,
@@ -131,6 +138,7 @@ def get(url: str, accept: str = "application/vnd.github+json") -> bytes | None:
         # else is worth seeing, because a silent 403 would quietly shrink the catalogue.
         if e.code != 404:
             print(f"  ! {url} → HTTP {e.code}", file=sys.stderr)
+            UNREAD.add(url)
         return None
 
 
@@ -162,13 +170,47 @@ def manifest(full_name: str) -> dict | None:
             loaded = yaml.safe_load(raw.decode())
         except yaml.YAMLError as e:
             print(f"  ! {full_name}/{name} is not readable YAML: {e}", file=sys.stderr)
+            UNREAD.add(f"{API}/repos/{full_name}/contents/{name}")
             return None
         if isinstance(loaded, dict):
             return loaded
     return None
 
 
-def entry(repo: dict, known: list[str]) -> dict | None:
+def needs_update(full_name: str, declared: dict) -> bool:
+    """
+    Whether the realm's functions are only a Node bundle that names no host. An appliance does not
+    offer those, or anything in the realm that uses them, until the realm moves them to WebAssembly.
+    """
+    if declared.get("host"):
+        return False
+    tree = f"{API}/repos/{full_name}/git/trees/HEAD?recursive=1"
+    listed = json.loads(get(tree) or b"{}")
+    if listed.get("truncated"):
+        UNREAD.add(tree)
+    paths = {f["path"] for f in listed.get("tree", [])}
+    if "dist/manifest.json" not in paths or "realm.ts" in paths or "dist/handlers.wasm" in paths:
+        return False
+    if any(p.startswith("wasm/handlers.") for p in paths):
+        return False
+    raw = get(f"{API}/repos/{full_name}/contents/dist/manifest.json", accept="application/vnd.github.raw+json")
+    try:
+        built = json.loads(raw) if raw else {}
+    except ValueError as e:
+        print(f"  ! {full_name}/dist/manifest.json is not readable JSON: {e}", file=sys.stderr)
+        return False
+    return isinstance(built, dict) and bool(built.get("entries"))
+
+
+def marked() -> set[str]:
+    """The realms the published index says need an update."""
+    import yaml
+
+    published = yaml.safe_load(INDEX_FILE.read_text()) if INDEX_FILE.exists() else None
+    return {r["name"] for r in (published or {}).get("realms", []) if r.get("needsUpdate")}
+
+
+def entry(repo: dict, known: list[str], before: set[str]) -> dict | None:
     name = repo["name"]
     for prefix in ("realm-", "pack-"):
         if name.startswith(prefix):
@@ -214,6 +256,12 @@ def entry(repo: dict, known: list[str]) -> dict | None:
         out["category"] = category
     elif problem:
         print(f"  ! {display} {problem} — dropped", file=sys.stderr)
+    stale = needs_update(repo["full_name"], declared)
+    # A read that failed says nothing about the realm, so what was published stands.
+    if any(url.startswith(f"{API}/repos/{repo['full_name']}/") for url in UNREAD):
+        stale = display in before
+    if stale:
+        out["needsUpdate"] = True
     return out
 
 
@@ -225,8 +273,9 @@ def main() -> None:
 
     listed = categories()
     known = [c["id"] for c in listed]
+    before = marked()
     entries = sorted(
-        (e for e in (entry(r, known) for r in repos()) if e),
+        (e for e in (entry(r, known, before) for r in repos()) if e),
         key=lambda e: e["name"],
     )
     claims = sum(1 for e in entries if "maturity" in e)
@@ -237,7 +286,7 @@ def main() -> None:
         "categories": listed,
         "realms": entries,
     }
-    target = Path(__file__).resolve().parent.parent / "realms-index.yml"
+    target = INDEX_FILE
     header = (
         "# The realm catalogue, as one document an appliance can read with no token.\n"
         "#\n"
@@ -248,12 +297,18 @@ def main() -> None:
         "# `categories` is realm-categories.yml, the authoritative list; a realm's `category` is on it\n"
         "# or is not carried.\n"
         "#\n"
+        "# `needsUpdate` is read from what the realm ships: its functions do not run until its author\n"
+        "# moves them to WebAssembly. A realm that needs nothing carries no such line.\n"
+        "#\n"
         "# Public repositories only: a private realm's clone URL is no use to anybody who cannot\n"
         "# see it. An appliance with a token still finds those by scanning directly.\n"
     )
     target.write_text(header + yaml.safe_dump(document, sort_keys=False, allow_unicode=True, width=100))
     print(f"{len(entries)} realms → {target} ({claims} declare a maturity, "
           f"{len(entries) - len(uncategorised)} a category)")
+    stale = [e["name"] for e in entries if e.get("needsUpdate")]
+    if stale:
+        print(f"  ! needs an update: {', '.join(stale)}", file=sys.stderr)
     if uncategorised:
         print(f"  ! no category: {', '.join(uncategorised)}", file=sys.stderr)
 

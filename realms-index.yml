@@ -7,6 +7,9 @@
 # `categories` is realm-categories.yml, the authoritative list; a realm's `category` is on it
 # or is not carried.
 #
+# `needsUpdate` is read from what the realm ships: its functions do not run until its author
+# moves them to WebAssembly. A realm that needs nothing carries no such line.
+#
 # Public repositories only: a private realm's clone URL is no use to anybody who cannot
 # see it. An appliance with a token still finds those by scanning directly.
 categories:
@@ -222,6 +225,7 @@ realms:
   - support
   maturity: experimental
   category: customers
+  needsUpdate: true
 - name: chess
   source: https://github.com/embabel-worlds/realm-chess.git
   url: https://github.com/embabel-worlds/realm-chess
@@ -361,6 +365,7 @@ realms:
   - evidence
   - health
   category: science
+  needsUpdate: true
 - name: elastic-logs
   source: https://github.com/embabel-worlds/realm-elastic-logs.git
   url: https://github.com/embabel-worlds/realm-elastic-logs
@@ -588,6 +593,7 @@ realms:
   - openapi
   - skills
   category: developer
+  needsUpdate: true
 - name: github-actions
   source: https://github.com/embabel-worlds/realm-github-actions.git
   url: https://github.com/embabel-worlds/realm-github-actions
@@ -636,6 +642,7 @@ realms:
   - files
   - search
   category: productivity
+  needsUpdate: true
 - name: gov-au
   source: https://github.com/embabel-worlds/realm-gov-au.git
   url: https://github.com/embabel-worlds/realm-gov-au
@@ -772,6 +779,7 @@ realms:
   - skills
   maturity: beta
   category: customers
+  needsUpdate: true
 - name: impromptu
   source: https://github.com/embabel-worlds/realm-impromptu.git
   url: https://github.com/embabel-worlds/realm-impromptu
@@ -811,6 +819,7 @@ realms:
   - personalities
   maturity: experimental
   category: lifestyle
+  needsUpdate: true
 - name: java-code
   source: https://github.com/embabel-worlds/realm-java-code.git
   url: https://github.com/embabel-worlds/realm-java-code
@@ -971,6 +980,7 @@ realms:
   - billing
   maturity: experimental
   category: finance
+  needsUpdate: true
 - name: lds-scriptures
   source: https://github.com/embabel-worlds/realm-lds-scriptures.git
   url: https://github.com/embabel-worlds/realm-lds-scriptures
@@ -1060,6 +1070,7 @@ realms:
   - personalities
   - apps
   category: lifestyle
+  needsUpdate: true
 - name: mtb-news
   source: https://github.com/embabel-worlds/realm-mtb-news.git
   url: https://github.com/embabel-worlds/realm-mtb-news
@@ -1140,6 +1151,7 @@ realms:
   - erp
   - crm
   category: customers
+  needsUpdate: true
 - name: omnigraph-memory
   source: https://github.com/embabel-worlds/realm-omnigraph-memory.git
   url: https://github.com/embabel-worlds/realm-omnigraph-memory
@@ -1279,6 +1291,7 @@ realms:
   - search
   - documents
   category: knowledge
+  needsUpdate: true
 - name: sanctions
   source: https://github.com/embabel-worlds/realm-sanctions.git
   url: https://github.com/embabel-worlds/realm-sanctions
