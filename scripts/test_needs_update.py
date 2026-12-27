@@ -107,7 +107,12 @@ class NeedsUpdateTest(unittest.TestCase):
         self.assertEqual(self.said.getvalue(), "")
 
     def test_docker_in_realm_ts_with_no_functions(self):
-        for fields in ('  host: "docker",', '  host: "docker",\n  handlers: {},\n  typeMethods: [],'):
+        for fields in (
+            '  host: "docker",',
+            '  host: "docker",\n  handlers: {},\n  typeMethods: [],',
+            '  host: "docker",\n  handlers: {}, // none yet',
+            '  host: "docker",\n  handlers: {\n  },',
+        ):
             with self.subTest(fields):
                 self.assertFalse(self.ts(realm_ts(fields)))
 
@@ -125,11 +130,17 @@ class NeedsUpdateTest(unittest.TestCase):
             realm_ts("  host," + handlers),
             realm_ts("  host: `docker`," + handlers),
             realm_ts(docker + "\n  ...rest,"),
+            realm_ts(docker + '\n  ...{\n    host: "wasm",\n  },'),
+            realm_ts(docker + "\n  ... rest,"),
             realm_ts(docker + '\n  ["ho" + "st"]: "wasm",'),
             realm_ts(docker + '\n  version: "1", host: "wasm",'),
             realm_ts('  get host() { return "docker" },' + handlers),
             realm_ts("  /*\n" + docker + "\n  */" + handlers),
             realm_ts("  description: `\n" + docker + "\n  `," + handlers),
+            realm_ts('  host: "docker",\n  /*' + handlers + "\n  */"),
+            realm_ts('  host: "docker",\n  description: `' + handlers + "\n  `,"),
+            'export default {\n    host: "docker",\n    handlers,\n};',
+            'export default {\n\thost: "docker",\n\thandlers,\n};',
             realm_ts('  types: { Box: { host: "docker" } },' + handlers),
             "/*\n" + realm_ts(docker) + "*/\nexport default other;",
             "export default build({\n" + docker + "\n});",

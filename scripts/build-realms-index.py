@@ -181,12 +181,12 @@ def manifest(full_name: str) -> dict | None:
 # The object a `realm.ts` exports by default, laid out the usual way: its own keys are indented by two
 # spaces, and the first line that starts with `}` ends it.
 REALM_TS = re.compile(
-    r"^export default (?:defineRealm\()?\{\n((?:(?!\}).*\n)*)\}(?:\)| satisfies \w+| as \w+)?;?$", re.MULTILINE)
+    r"^export default (?:defineRealm\()?\{\n(?=  \S)((?:(?!\}).*\n)*)\}(?:\)| satisfies \w+| as \w+)?;?$", re.MULTILINE)
 # A line of that object's own that names a host, or that could bring one in: a spread, a computed key.
-HOST_LINE = re.compile(r"^  (?! |//)(?:\[|.*(?:\bhost\b[\"']? ?[:,(]|\.\.\.[\w(])).*$", re.MULTILINE)
+HOST_LINE = re.compile(r"^  (?! |//)(?:\[|\.\.\.|.*(?:\bhost\b[\"']? ?[:,(]|\.\.\.[\w(])).*$", re.MULTILINE)
 HOST = re.compile(r"""  ["']?host["']? ?: ?["']([^"'\\]*)["'](?: as const)?,?(?: *//.*)?""")
 FUNCTIONS = re.compile(
-    r"""^  ["']?(?:handlers|typeMethods)\b(?!["']? ?: ?(?:\{ ?\}|\[ ?\]|undefined|null),?$)""", re.MULTILINE)
+    r"""^  ["']?(?:handlers|typeMethods)\b(?!["']? ?: ?(?:\{\s*\}|\[\s*\]|undefined|null),?(?: *//.*)?$)""", re.MULTILINE)
 
 
 def docker_in_realm_ts(source: str) -> bool | None:
@@ -201,17 +201,20 @@ def docker_in_realm_ts(source: str) -> bool | None:
     realm = REALM_TS.search(source) if source.count("export default") == 1 else None
     if not realm:
         return None
-    if not FUNCTIONS.search(realm[1]):
+    functions = FUNCTIONS.search(realm[1])
+    if not functions:
         return False
     lines = list(HOST_LINE.finditer(realm[1]))
     if not lines:
         return None if re.search(r"""\bhost["']? ?: ?["'`]docker""", source) else False
     host = HOST.fullmatch(lines[0][0])
-    before = source[:realm.start(1) + lines[0].start()]
-    # A line inside a comment or a template string is not code.
-    inside = before.rfind("/*") > before.rfind("*/") or before.count("`") % 2
-    if len(lines) > 1 or not host or inside:
+    if len(lines) > 1 or not host:
         return None
+    for line in (functions, lines[0]):
+        before = source[:realm.start(1) + line.start()]
+        # A line inside a comment or a template string is not code.
+        if before.rfind("/*") > before.rfind("*/") or before.count("`") % 2:
+            return None
     return host[1].strip().lower() == "docker"
 
 
