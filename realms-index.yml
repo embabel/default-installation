@@ -585,7 +585,7 @@ realms:
     response types and doesn't have to guess pagination shape, field names, or wrapper-vs-array. Bundles
     a `github-workflows` Agent Skill that teaches the workflow patterns (search-then-get, paginate safely,
     common pitfalls) — invaluable for smaller chat models.
-  version: 0.9.5
+  version: 0.10.0
   author: Rod Johnson
   tags:
   - integrations
@@ -593,7 +593,6 @@ realms:
   - openapi
   - skills
   category: developer
-  needsUpdate: true
 - name: github-actions
   source: https://github.com/embabel-worlds/realm-github-actions.git
   url: https://github.com/embabel-worlds/realm-github-actions
@@ -770,7 +769,7 @@ realms:
     properties, and move a deal''s stage, which a person approves. Nothing deletes or changes a contact
     or company. Authenticates with a HubSpot Service Key. Bundles a `hubspot-crm` skill that says which
     HubSpot date answers which question.'
-  version: 0.6.1
+  version: 0.7.0
   author: Rod Johnson
   tags:
   - integrations
@@ -779,7 +778,6 @@ realms:
   - skills
   maturity: beta
   category: customers
-  needsUpdate: true
 - name: impromptu
   source: https://github.com/embabel-worlds/realm-impromptu.git
   url: https://github.com/embabel-worlds/realm-impromptu
@@ -1060,7 +1058,7 @@ realms:
     ground seen rather than asked for: search the films you''ve rated, follow "more like this" into unseen
     ones, see where each streams, read the taste summary the ratings add up to, and find newly released
     films matching that taste via live web search — under a choice of cinema themes.'
-  version: 0.7.2
+  version: 0.8.0
   author: Rod Johnson
   tags:
   - movies
@@ -1070,7 +1068,6 @@ realms:
   - personalities
   - apps
   category: lifestyle
-  needsUpdate: true
 - name: mtb-news
   source: https://github.com/embabel-worlds/realm-mtb-news.git
   url: https://github.com/embabel-worlds/realm-mtb-news
@@ -1284,14 +1281,13 @@ realms:
     is a graph traversal: (t:ResearchTopic)-[:HAS_VIDEO]->(v:YouTubeVideo)-[:HAS_TRANSCRIPT]->(tr:VideoTranscript).
     Set SUPADATA_API_KEY for transcripts and video metadata (duration, stats); YOUTUBE_API_KEY for video
     search.'
-  version: 0.4.0
+  version: 0.5.0
   author: Embabel
   tags:
   - research
   - search
   - documents
   category: knowledge
-  needsUpdate: true
 - name: sanctions
   source: https://github.com/embabel-worlds/realm-sanctions.git
   url: https://github.com/embabel-worlds/realm-sanctions
