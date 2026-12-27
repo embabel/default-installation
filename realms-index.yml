@@ -218,14 +218,13 @@ realms:
     installed first), so a question asked about support cases is answered here without naming Chatwoot.
     Every type is virtual: nothing is mirrored, and a change made in Chatwoot''s own UI is what the next
     query sees.'
-  version: 0.3.0
+  version: 0.4.0
   author: Rod Johnson
   tags:
   - integrations
   - support
   maturity: experimental
   category: customers
-  needsUpdate: true
 - name: chess
   source: https://github.com/embabel-worlds/realm-chess.git
   url: https://github.com/embabel-worlds/realm-chess
