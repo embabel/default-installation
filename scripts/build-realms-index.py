@@ -185,8 +185,10 @@ REALM_TS = re.compile(
 # A line of that object's own that names a host, or that could bring one in: a spread, a computed key.
 HOST_LINE = re.compile(r"^  (?! |//)(?:\[|\.\.\.|.*(?:\bhost\b[\"']? ?[:,(]|\.\.\.[\w(])).*$", re.MULTILINE)
 HOST = re.compile(r"""  ["']?host["']? ?: ?["']([^"'\\]*)["'](?: as const)?,?(?: *//.*)?""")
+# A line that lists functions, unless the list is empty or holds only `//` comments.
 FUNCTIONS = re.compile(
-    r"""^  ["']?(?:handlers|typeMethods)\b(?!["']? ?: ?(?:\{\s*\}|\[\s*\]|undefined|null),?(?: *//.*)?$)""", re.MULTILINE)
+    r"""^  ["']?(?:handlers|typeMethods)\b"""
+    r"""(?!["']? ?: ?(?:\{(?:\s|//.*\n)*\}|\[(?:\s|//.*\n)*\]|undefined|null),?(?: *//.*)?$)""", re.MULTILINE)
 
 
 def docker_in_realm_ts(source: str) -> bool | None:

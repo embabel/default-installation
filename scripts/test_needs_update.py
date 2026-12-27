@@ -112,6 +112,7 @@ class NeedsUpdateTest(unittest.TestCase):
             '  host: "docker",\n  handlers: {},\n  typeMethods: [],',
             '  host: "docker",\n  handlers: {}, // none yet',
             '  host: "docker",\n  handlers: {\n  },',
+            '  host: "docker",\n  handlers: {\n    // look: { description: "Look" },\n  },\n  typeMethods: [\n    // none yet\n  ],',
         ):
             with self.subTest(fields):
                 self.assertFalse(self.ts(realm_ts(fields)))
@@ -138,6 +139,7 @@ class NeedsUpdateTest(unittest.TestCase):
             realm_ts("  /*\n" + docker + "\n  */" + handlers),
             realm_ts("  description: `\n" + docker + "\n  `," + handlers),
             realm_ts('  host: "docker",\n  /*' + handlers + "\n  */"),
+            realm_ts("  handlers,\n  /*\n  host: \"docker\",\n  */"),
             realm_ts('  host: "docker",\n  description: `' + handlers + "\n  `,"),
             'export default {\n    host: "docker",\n    handlers,\n};',
             'export default {\n\thost: "docker",\n\thandlers,\n};',
