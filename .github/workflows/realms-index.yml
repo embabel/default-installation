@@ -14,6 +14,8 @@ on:
     - cron: '17 * * * *'
   workflow_dispatch:
   push:
+    # A branch keeps the catalogue it started from: main rebuilds it when the branch is merged.
+    branches: [main]
     paths:
       - scripts/build-realms-index.py
       - realm-categories.yml
