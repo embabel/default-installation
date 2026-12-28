@@ -15,7 +15,7 @@ vouches for one that has since been torn up.
 
 One line is not the manifest's: `needsUpdate`, read from the files the realm ships (`needs_update`).
 
-Run it with a token (the scan reads every manifest and file list, two or three requests per repo):
+Run it with a token (the scan reads every manifest and file list, two to four requests per repo):
 
     GITHUB_TOKEN=$(gh auth token) python3 scripts/build-realms-index.py
 
@@ -39,6 +39,7 @@ from __future__ import annotations
 import difflib
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -183,23 +184,83 @@ def manifest(full_name: str) -> dict | None:
     return None
 
 
+# The object a `realm.ts` exports by default, laid out the usual way: its own keys are indented by two
+# spaces, and the first line that starts with `}` ends it.
+REALM_TS = re.compile(
+    r"^export default (?:defineRealm\()?\{\n(?=  \S)((?:(?!\}).*\n)*)\}(?:\)| satisfies \w+| as \w+)?;?$", re.MULTILINE)
+# A line of that object's own that names a host, or that could bring one in: a spread, a computed key.
+HOST_LINE = re.compile(r"^  (?! |//)(?:\[|\.\.\.|.*(?:\bhost\b[\"']? ?[:,(]|\.\.\.[\w(])).*$", re.MULTILINE)
+HOST = re.compile(r"""  ["']?host["']? ?: ?["']([^"'\\]*)["'](?: as const)?,?(?: *//.*)?""")
+# A line that lists functions, unless the list is empty or holds only `//` comments.
+FUNCTIONS = re.compile(
+    r"""^  ["']?(?:handlers|typeMethods)\b"""
+    r"""(?!["']? ?: ?(?:\{(?:\s|//.*\n)*\}|\[(?:\s|//.*\n)*\]|undefined|null),?(?: *//.*)?$)""", re.MULTILINE)
+
+
+def docker_in_realm_ts(source: str) -> bool | None:
+    """
+    Whether a `realm.ts` puts its functions in Docker, or None when its text does not settle it. An
+    appliance evaluates the file; this never runs it, and answers yes only when one plain
+    `host: "docker"` line stands among the exported object's own keys and nothing else there could
+    decide the host. Functions in any language are listed in `handlers` or `typeMethods`; one
+    written as a name counts as having some.
+    """
+    source = source.replace("\r\n", "\n")
+    realm = REALM_TS.search(source) if source.count("export default") == 1 else None
+    if not realm:
+        return None
+    functions = FUNCTIONS.search(realm[1])
+    if not functions:
+        return False
+    lines = list(HOST_LINE.finditer(realm[1]))
+    if not lines:
+        return None if re.search(r"""\bhost["']? ?: ?["'`]docker""", source) else False
+    host = HOST.fullmatch(lines[0][0])
+    if len(lines) > 1 or not host:
+        return None
+    for line in (functions, lines[0]):
+        before = source[:realm.start(1) + line.start()]
+        # A line inside a comment or a template string is not code.
+        if before.rfind("/*") > before.rfind("*/") or before.count("`") % 2:
+            return None
+    return host[1].strip().lower() == "docker"
+
+
 def needs_update(full_name: str, declared: dict) -> bool:
     """
-    Whether the realm's functions are only a Node bundle that names no host. An appliance does not
-    offer those, or anything in the realm that uses them, until the realm moves them to WebAssembly.
+    Whether the realm has functions that its author has yet to move to WebAssembly: they run in
+    Docker (`host: docker`), or they are only a Node bundle that names no host. A realm that runs in
+    WebAssembly by default is not one, whatever else it can be built for, nor is one with no
+    functions. A `realm.ts` decides alone, because an appliance reads no `realm.yml` beside it.
+
+    When a `realm.ts` does not settle it, the realm is NOT marked, and the run says so: a mark tells
+    people not to count on a realm's functions, so a wrong one costs a working realm its users,
+    while a missing one only leaves the realm listed as it was.
     """
-    if declared.get("host"):
-        return False
     tree = f"{API}/repos/{full_name}/git/trees/HEAD?recursive=1"
     listed = json.loads(get(tree) or b"{}")
     if listed.get("truncated"):
         UNREAD.add(tree)
     paths = {f["path"] for f in listed.get("tree", [])}
-    if "dist/manifest.json" not in paths or "realm.ts" in paths or "dist/handlers.wasm" in paths:
+    contents = f"{API}/repos/{full_name}/contents"
+    if "realm.ts" in paths:
+        raw = get(f"{contents}/realm.ts", accept="application/vnd.github.raw+json")
+        if raw is None:
+            return False
+        docker = docker_in_realm_ts(raw.decode(errors="replace"))
+        if docker is None:
+            print(f"  ! {full_name}/realm.ts does not say plainly where its functions run — not marked",
+                  file=sys.stderr)
+        return bool(docker)
+    host = str(declared.get("host") or "").strip().lower()
+    if host not in ("", "docker"):
         return False
-    if any(p.startswith("wasm/handlers.") for p in paths):
+    source = any(p.startswith("wasm/handlers.") for p in paths)
+    if source or "dist/handlers.wasm" in paths:
+        return host == "docker"
+    if "dist/manifest.json" not in paths:
         return False
-    raw = get(f"{API}/repos/{full_name}/contents/dist/manifest.json", accept="application/vnd.github.raw+json")
+    raw = get(f"{contents}/dist/manifest.json", accept="application/vnd.github.raw+json")
     try:
         built = json.loads(raw) if raw else {}
     except ValueError as e:
@@ -303,8 +364,9 @@ def main() -> None:
         "# `categories` is realm-categories.yml, the authoritative list; a realm's `category` is on it\n"
         "# or is not carried.\n"
         "#\n"
-        "# `needsUpdate` is read from what the realm ships: its functions do not run until its author\n"
-        "# moves them to WebAssembly. A realm that needs nothing carries no such line.\n"
+        "# `needsUpdate` is read from what the realm ships: its functions run in Docker, or are only a\n"
+        "# Node bundle, and wait for its author to move them to WebAssembly. A realm that needs nothing\n"
+        "# carries no such line.\n"
         "#\n"
         "# Public repositories only: a private realm's clone URL is no use to anybody who cannot\n"
         "# see it. An appliance with a token still finds those by scanning directly.\n"
