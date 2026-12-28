@@ -1267,6 +1267,27 @@ realms:
   - islam
   - reference
   maturity: experimental
+- name: requirements
+  source: https://github.com/embabel-worlds/realm-requirements.git
+  url: https://github.com/embabel-worlds/realm-requirements
+  description: 'How this world''s AI layer works, and why each part of it is there. The map draws the
+    realms, the entities each knows about and how they connect. Open one to see the rules, views, methods,
+    actions and apps that read it, and their code. Where a realm states requirements, a line leads from
+    each to what was built for it. A second page lists them in the words of the document they came from:
+    which nothing carries out yet, which were reworded after something was built for them, and which are
+    being broken by real records. Each that needs work has a prompt to copy into a coding agent connected
+    to the world, such as Claude Code or Codex, and a skill here tells the agent how to build from a requirement.
+    It reads the world''s own records and writes nothing. It holds no requirements itself: import a specification
+    into a realm, or write them in the realm''s `requirements/`.'
+  version: 0.1.0
+  author: Embabel
+  tags:
+  - requirements
+  - governance
+  - audit
+  - apps
+  maturity: experimental
+  category: productivity
 - name: research
   source: https://github.com/embabel-worlds/realm-research.git
   url: https://github.com/embabel-worlds/realm-research
