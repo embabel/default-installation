@@ -262,7 +262,7 @@ realms:
     results; head-to-head; the full scorecard of any match. What it does NOT carry: official championship
     points (bonus points and over-rate penalties are not in the ball-by-ball record), the 2020 Bob Willis
     Trophy, and matches before 2014. Source: Cricsheet (ODC-By). Keyless.'
-  version: 0.1.3
+  version: 0.1.4
   author: Rod Johnson
   tags:
   - cricket
@@ -413,7 +413,7 @@ realms:
     language on demand via (o:EsgObservation)-[:OF_DATAPOINT]->(d:EsgDatapoint)-[:SATISFIES]->(r:EsgRequirement)-[:IN_FRAMEWORK]->(f:EsgFramework).
     Every observation carries the chunk it came from, so a citation can be CHECKED rather than asserted.
     Absence of evidence is recorded as absence, never as assent.'
-  version: 1.8.3
+  version: 1.8.5
   author: Embabel
   tags:
   - esg
@@ -1053,7 +1053,7 @@ realms:
     ground seen rather than asked for: search the films you''ve rated, follow "more like this" into unseen
     ones, see where each streams, read the taste summary the ratings add up to, and find newly released
     films matching that taste via live web search — under a choice of cinema themes.'
-  version: 0.8.1
+  version: 0.8.3
   author: Rod Johnson
   tags:
   - movies
@@ -1233,7 +1233,7 @@ realms:
     is ingested and nothing is stored: a commit is read once and kept; a folder is read afresh. Calls
     outside Java are matched by name (`resolution: name`), and say so. Requires the appliance''s `source-tree`
     producer kind.'
-  version: 0.1.4
+  version: 0.1.5
   author: Embabel
   tags:
   - code
@@ -1517,7 +1517,7 @@ realms:
     and money regranted through a publishing intermediary from 360Giving. The Community Profile app (`apps/community-profile.html`)
     puts a place''s profile on one page. No API keys and no accounts — the realm works the moment it is
     installed.'
-  version: 0.5.3
+  version: 0.5.5
   author: rod
   tags:
   - united-kingdom
@@ -1540,7 +1540,7 @@ realms:
     realm brings in each one the world does not have yet. That includes realm-elastic-logs, a private
     repository the world must be able to read: WhatBrokeFromLogs runs the same chain from the log store,
     counted over every event, and still there after the pod is gone.'
-  version: 0.1.4
+  version: 0.1.5
   author: Rod Johnson
   tags:
   - developer-tools
